@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>Your meal prep, your way</title>
+<style>
+  :root {
+    --bg: #faf6f0;
+    --card: #ffffff;
+    --ink: #2b2420;
+    --muted: #6f655d;
+    --line: #e6ddd2;
+    --accent: #b5542f;
+    --accent-soft: #fbeee6;
+    --accent-ink: #ffffff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding-bottom: 120px;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 16px; }
+  header h1 { font-size: 28px; line-height: 1.2; margin: 8px 0 12px; }
+  header p { margin: 0 0 12px; color: var(--ink); }
+  header .how { color: var(--muted); font-size: 15px; }
+  section.block { margin-top: 36px; }
+  section.block > h2 {
+    font-size: 20px; margin: 0 0 4px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent);
+  }
+  section.block > .section-intro { color: var(--muted); font-size: 15px; margin: 8px 0 0; }
+  fieldset.q {
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--card); margin: 16px 0 0; padding: 16px 14px 14px;
+    min-width: 0;
+  }
+  fieldset.q legend { padding: 0; float: left; width: 100%; font-weight: 600; font-size: 17px; }
+  fieldset.q legend .num { color: var(--accent); margin-right: 4px; }
+  .hint { clear: both; color: var(--muted); font-size: 15px; margin: 0; padding-top: 4px; }
+  .opts { clear: both; display: grid; gap: 8px; padding-top: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 48px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+  }
+  .opt input {
+    flex: 0 0 auto; width: 22px; height: 22px; margin: 0;
+    accent-color: var(--accent);
+  }
+  .opt span { flex: 1 1 auto; }
+  .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .opt.checked { border-color: var(--accent); background: var(--accent-soft); }
+  .opt input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .note-label { display: block; margin-top: 10px; font-size: 15px; color: var(--muted); }
+  textarea.note, #final-note {
+    display: block; width: 100%; margin-top: 4px; min-height: 48px;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+    font: inherit; font-size: 16px; color: var(--ink); background: #fff; resize: vertical;
+  }
+  textarea.note:focus, #final-note:focus, #summary:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .closing { margin-top: 36px; }
+  .closing h2 { font-size: 20px; margin: 0 0 8px; }
+  #out { margin-top: 28px; display: none; }
+  #out.show { display: block; }
+  #out h2 { font-size: 18px; margin: 0 0 6px; }
+  #status { margin: 0 0 8px; font-size: 15px; color: var(--muted); }
+  #status.ok { color: #2f6b3a; font-weight: 600; }
+  #status.warn { color: var(--accent); font-weight: 600; }
+  #summary {
+    width: 100%; min-height: 260px; padding: 12px; border: 1px solid var(--line);
+    border-radius: 10px; font: 15px/1.45 ui-monospace, Menlo, Consolas, monospace;
+    color: var(--ink); background: #fff;
+  }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(250, 246, 240, 0.97); border-top: 1px solid var(--line);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .bar-inner { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  #count { flex: 1 1 auto; font-size: 14px; color: var(--muted); }
+  #copy {
+    flex: 0 0 auto; min-height: 50px; padding: 0 22px; border: 0; border-radius: 12px;
+    background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  #copy:active { opacity: 0.85; }
+  .reset { margin-top: 16px; text-align: center; }
+  .reset button {
+    min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 10px;
+    background: transparent; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Your meal prep, your way</h1>
+    <p>Hi love, thank you for all the food ideas and videos. Before I go shopping I want to plan the week around how you actually want to eat, so I can prep the right things and not waste anything.</p>
+    <p>The first two sections matter most. After that it is quick picks. Skip anything you don't care about.</p>
+    <p class="how">Tap your answers, add a note wherever you want, then press "Copy my answers" at the bottom and paste it to me on WhatsApp. Nothing gets sent anywhere from this page.</p>
+  </header>
+
+  <form id="quiz" action="#" onsubmit="return false" autocomplete="off"></form>
+
+  <div class="closing">
+    <h2>Anything else?</h2>
+    <label class="note-label" for="final-note">Anything I didn't ask about, or anything you want me to know.</label>
+    <textarea id="final-note" rows="3"></textarea>
+  </div>
+
+  <div id="out" aria-live="polite">
+    <h2>Your answers</h2>
+    <p id="status"></p>
+    <textarea id="summary" rows="12"></textarea>
+  </div>
+
+  <div class="reset"><button type="button" id="reset">Clear all answers</button></div>
+</main>
+
+<div class="bar">
+  <div class="bar-inner">
+    <span id="count">0 answered</span>
+    <button type="button" id="copy">Copy my answers</button>
+  </div>
+</div>
+
+<script>
+/* QUESTIONNAIRE-DATA-START */
+var SECTIONS = [
+  {
+    title: "How you want to eat",
+    intro: "This is the big one. It decides what goes on every plate.",
+    questions: [
+      {
+        q: "What overall eating style do you want most days?",
+        type: "single",
+        options: [
+          "High-protein, lower-carb",
+          "Balanced plate: protein, veg and some carbs at every meal",
+          "Mediterranean style: fish, olive oil, vegetables, some grains",
+          "High-protein, with carbs mostly around workouts",
+          "Calorie-controlled to a number (tell me below)",
+          "No set structure, just healthy and tasty"
+        ],
+        note: "Anything to add?"
+      },
+      {
+        q: "What are you working toward right now?",
+        type: "single",
+        options: [
+          "Cutting (losing fat)",
+          "Maintaining",
+          "Building muscle",
+          "Just feeling good and eating clean"
+        ],
+        note: "Daily calorie or protein target, if you have one"
+      },
+      {
+        q: "About how much protein do you want in each main meal?",
+        type: "single",
+        options: [
+          "Around 20 g",
+          "Around 30 g",
+          "40 g or more",
+          "I don't count, just make it protein-heavy"
+        ]
+      },
+      {
+        q: "At which meals do you want carbs (bread, potatoes, rice, wraps)?",
+        hint: "Pick all that apply.",
+        type: "multi",
+        options: [
+          "Breakfast",
+          "Lunch",
+          "Dinner",
+          "Only before or after workouts",
+          "Keep carbs low in general"
+        ]
+      },
+      {
+        q: "How often do you want snacks or desserts?",
+        type: "single",
+        options: [
+          "Every day",
+          "A few times a week",
+          "Weekends only",
+          "Rarely"
+        ]
+      }
+    ]
+  },
+  {
+    title: "How the week works",
+    intro: "My idea: I cook new dishes 2 to 3 days a week and make bigger batches on those days. On the other days I make something simple and we reheat the batch-cooked food. You can reheat it yourself too.",
+    questions: [
+      {
+        q: "How does that rhythm sound to you?",
+        type: "single",
+        options: [
+          "Love it, let's do that",
+          "Good, but I'd like more new-dish days",
+          "Good, and fewer new-dish days is fine too (I don't mind repeats)",
+          "I'd prefer something different (tell me below)"
+        ],
+        note: "Anything to add?"
+      },
+      {
+        q: "How many different main dishes do you want in a week?",
+        hint: "Fewer dishes means more repeats.",
+        type: "single",
+        options: [
+          "2 to 3, repeated through the week",
+          "4 to 5",
+          "6 or more, as little repeating as possible",
+          "I really don't mind"
+        ]
+      },
+      {
+        q: "How many days in a row are you happy eating the same dish?",
+        type: "single",
+        options: [
+          "1 day, then something different",
+          "2 days",
+          "3 days",
+          "4 days or more is fine"
+        ]
+      },
+      {
+        q: "Which meals should the prep cover?",
+        hint: "Pick all that apply.",
+        type: "multi",
+        options: [
+          "Breakfast",
+          "Lunch at home",
+          "Lunch to take with me",
+          "Dinner",
+          "Snacks",
+          "Dessert"
+        ]
+      },
+      {
+        q: "Are you happy to reheat the batch food yourself?",
+        type: "single",
+        options: [
+          "Yes, at home",
+          "Yes, and there's a microwave where I take lunch",
+          "No microwave where I eat lunch, so pack things that are good cold",
+          "I'd rather you plate and heat it for me when you can"
+        ]
+      },
+      {
+        q: "Is it OK if I freeze some portions?",
+        type: "single",
+        options: [
+          "Yes, freeze portions for later in the week",
+          "Fridge only, 3 to 4 days is fine",
+          "Fridge only, 2 days at most",
+          "No strong feeling"
+        ]
+      }
+    ]
+  },
+  {
+    title: "Protein",
+    intro: "I know you don't eat chicken or pork and that you keep meat light, so none of that here.",
+    questions: [
+      {
+        q: "Which beef do you want?",
+        hint: "Pick all that apply.",
+        type: "multi",
+        options: [
+          "Grass-fed beef patties",
+          "Lean ground beef (90/10 or 95/5) for wraps and tacos",
+          "80/20 ground beef is fine",
+          "Steak or sirloin bites now and then",
+          "Less beef than now"
+        ]
+      },
+      {
+        q: "Which fish and seafood do you like?",
+        hint: "Pick all that apply.",
+        type: "multi",
+        options: [
+          "Smoked salmon",
+          "Salmon fillets",
+          "Salmon with pesto butter (Costco Salmon Milano)",
+          "White fish (tilapia, cod)",
+          "Black cod",
+          "Shrimp",
+          "Canned tuna or sardines",
+          "Mussels or other shellfish"
+        ],
+        note: "Any fish you don't like?"
+      },
+      {
+        q: "How do you like your fish cooked?",
+        hint: "Pick all that apply.",
+        type: "multi",
+        options: [
+          "Air-fried or crispy",
+          "Baked or roasted",
+          "Pan-seared",
+          "Steamed or poached",
+          "Cold, as is (smoked salmon)",
+          "Flaked into salads or bowls"
+        ]
+      },
+      {
+        q: "Eggs, dairy and protein powder: what should I plan around?",
+        hint: "Pick all that apply.",
+        type: "multi",
+        options: [
+          "My runny soft-boiled eggs, most days",
+          "Runny eggs a few times a week",
+          "Fried or scrambled eggs",
+          "Liquid egg whites for extra protein",
+          "0% Greek yogurt",
+          "Cottage cheese",
+          "Protein shakes or protein powder",
+          "Protein bars (like David)"
+        ],
+        note: "Protein powder brand and flavor, and how many eggs a day"
+      },
+      {
+        q: "Any of these now and then?",
+        hint: "Pick all that apply. We buy a lot of lamb rack, so I'd love to know if you eat it.",
+        type: "multi",
+        options: [
+          "Lamb",
+          "Turkey",
+          "Duck",
+          "Tofu",
+          "Beans or lentils",
+          "None of these"
+        ]
+      },
+      {
+        q: "How many meat-free meals a week are you happy with?",
+        hint: "Fish, eggs or dairy as the protein instead of meat.",
+        type: "single",
+        options: [
+          "None, I want meat or fish at every main meal",
+          "1 to 2",
+          "3 to 4",
+          "5 or more",
+          "I don't mind"
+        ]
+      }
+    ]
+  },
+  {
+    title: "Your Dec 9 ideas",
+    intro: "From the ideas and videos you sent me.",
+    questions: [
+      {
+        q: "Which do you really want me to make? Pick your top 3 to 5.",
+        type: "multi",
+        options: [
+          "Kiwi",
+          "Air-fried crispy baby potatoes",
+          "Almond-flour wraps with ground beef, spinach and a sauce",
+          "Pomegranates",
+          "Smashburger tacos, high-protein version (about 26 g protein, 265 calories each)",
+          "Mediterranean cucumber salad (pomegranate, avocado, walnuts, feta), topped with fish, shrimp or beef",
+          "Blueberry chia seed pudding with Greek yogurt (about 22 g protein)",
+          "High-protein ice cream date bars (no machine needed)",
+          "Oreo McFlurry protein ice cream (233 calories, 23 g protein)",
+          "Other protein ice creams from \"7 days, 7 creams\"",
+          "Cooking with ghee"
+        ],
+        note: "Anything else you'd like added?"
+      },
+      {
+        q: "Which sauces should I keep in the fridge?",
+        hint: "Pick all that apply. They keep about a week.",
+        type: "multi",
+        options: [
+          "Your ketchup + Dijon + Frank's sauce",
+          "Low-cal Big Mac sauce (Greek yogurt base, 26 calories per 2 tbsp)",
+          "Smoky chipotle sauce (37 calories per 2 tbsp)",
+          "Garlic yogurt sauce (30 calories per 2 tbsp)",
+          "No sauces needed"
+        ]
+      }
+    ]
+  },
+  {
+    title: "What we already buy",
+    intro: "These come up again and again in our Costco and Weee! orders.",
+    questions: [
+      {
+        q: "Which of these should stay on the weekly list for you?",
+        hint: "Pick all that apply. We buy a lot of lamb rack, so pick it if you eat it.",
+        type: "multi",
+        options: [
+          "Smoked salmon (Foppen)",
+          "Grass-fed beef patties",
+          "Organic eggs",
+          "Greek yogurt",
+          "Cottage cheese",
+          "Lactaid milk",
+          "Kale salad kit",
+          "Tomato medley",
+          "Avocado",
+          "Grapefruit",
+          "Raspberries or blueberries",
+          "Medjool dates",
+          "Cranberry walnut bread",
+          "Potatoes or sweet potatoes",
+          "Coconut water",
+          "David protein bars",
+          "Kimchi",
+          "Salmon Milano (salmon with pesto butter)",
+          "Lamb rack (do you eat it?)",
+          "Ground beef",
+          "Liquid egg whites",
+          "Tilapia or wild salmon"
+        ],
+        note: "Anything you always want from Costco that isn't here?"
+      }
+    ]
+  },
+  {
+    title: "Limits and kitchen",
+    intro: "",
+    questions: [
+      {
+        q: "Any allergies or foods you won't eat (besides chicken and pork)?",
+        type: "single",
+        options: [
+          "No, nothing else",
+          "Yes (write them below)"
+        ],
+        note: "Foods to avoid"
+      },
+      {
+        q: "How spicy do you like it?",
+        type: "single",
+        options: [
+          "Not spicy",
+          "A little heat",
+          "Spicy",
+          "Very spicy"
+        ]
+      },
+      {
+        q: "Which kitchen tools can I use?",
+        hint: "The protein ice creams need a Ninja Creami. The date bars don't.",
+        type: "multi",
+        options: [
+          "We have a Ninja Creami",
+          "I'd like us to get a Ninja Creami",
+          "Skip the Creami recipes for now",
+          "Air fryer",
+          "Blender"
+        ]
+      },
+      {
+        q: "What's a comfortable weekly grocery budget for your food?",
+        type: "single",
+        options: [
+          "Under $150",
+          "$150 to $250",
+          "$250 to $350",
+          "No fixed budget, just keep it reasonable"
+        ],
+        note: "Anything to add?"
+      }
+    ]
+  }
+];
+/* QUESTIONNAIRE-DATA-END */
+
+(function () {
+  var STORE_KEY = "edward-mealprep-v2";
+  var TITLE = "Edward's meal prep answers";
+  var form = document.getElementById("quiz");
+  var countEl = document.getElementById("count");
+  var out = document.getElementById("out");
+  var statusEl = document.getElementById("status");
+  var summaryEl = document.getElementById("summary");
+  var finalNote = document.getElementById("final-note");
+  var all = [];
+
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var num = 0;
+  SECTIONS.forEach(function (sec) {
+    var s = el("section", { "class": "block" });
+    s.appendChild(el("h2", null, sec.title));
+    if (sec.intro) s.appendChild(el("p", { "class": "section-intro" }, sec.intro));
+    sec.questions.forEach(function (q) {
+      num += 1;
+      q.num = num;
+      q.id = "q" + num;
+      all.push(q);
+      var fs = el("fieldset", { "class": "q", id: q.id });
+      var lg = el("legend");
+      lg.appendChild(el("span", { "class": "num" }, num + "."));
+      lg.appendChild(document.createTextNode(" " + q.q));
+      fs.appendChild(lg);
+      if (q.hint) fs.appendChild(el("p", { "class": "hint" }, q.hint));
+      var opts = el("div", { "class": "opts" });
+      q.options.forEach(function (text, i) {
+        var lab = el("label", { "class": "opt" });
+        var inp = el("input", {
+          type: q.type === "multi" ? "checkbox" : "radio",
+          name: q.id,
+          value: String(i)
+        });
+        lab.appendChild(inp);
+        lab.appendChild(el("span", null, text));
+        opts.appendChild(lab);
+      });
+      fs.appendChild(opts);
+      if (q.note) {
+        var nid = q.id + "-note";
+        fs.appendChild(el("label", { "class": "note-label", "for": nid }, q.note));
+        fs.appendChild(el("textarea", { "class": "note", id: nid, rows: "2" }));
+      }
+      s.appendChild(fs);
+    });
+    form.appendChild(s);
+  });
+
+  function picked(q) {
+    var res = [];
+    var inputs = form.querySelectorAll('input[name="' + q.id + '"]');
+    for (var i = 0; i < inputs.length; i++) if (inputs[i].checked) res.push(+inputs[i].value);
+    return res;
+  }
+  function noteOf(q) {
+    var n = document.getElementById(q.id + "-note");
+    return n ? n.value.trim() : "";
+  }
+
+  function refreshStyles() {
+    var labels = form.querySelectorAll(".opt");
+    for (var i = 0; i < labels.length; i++) {
+      var inp = labels[i].querySelector("input");
+      labels[i].className = inp.checked ? "opt checked" : "opt";
+    }
+  }
+  function refreshCount() {
+    var n = 0;
+    all.forEach(function (q) { if (picked(q).length || noteOf(q)) n++; });
+    countEl.textContent = n + " of " + all.length + " answered";
+  }
+
+  function save() {
+    try {
+      var data = { notes: {}, picks: {}, final: finalNote.value };
+      all.forEach(function (q) { data.picks[q.id] = picked(q); data.notes[q.id] = noteOf(q); });
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      all.forEach(function (q) {
+        (data.picks && data.picks[q.id] || []).forEach(function (i) {
+          var inp = form.querySelector('input[name="' + q.id + '"][value="' + i + '"]');
+          if (inp) inp.checked = true;
+        });
+        var n = document.getElementById(q.id + "-note");
+        if (n && data.notes && data.notes[q.id]) n.value = data.notes[q.id];
+      });
+      if (data.final) finalNote.value = data.final;
+    } catch (e) {}
+  }
+
+  function buildSummary() {
+    var lines = [TITLE, ""];
+    var skipped = [];
+    all.forEach(function (q) {
+      var p = picked(q), note = noteOf(q);
+      if (!p.length && !note) { skipped.push(q.num); return; }
+      lines.push(q.num + ". " + q.q);
+      p.forEach(function (i) { lines.push("- " + q.options[i]); });
+      if (note) lines.push("Note: " + note);
+      lines.push("");
+    });
+    var fin = finalNote.value.trim();
+    if (fin) { lines.push("Anything else:"); lines.push(fin); lines.push(""); }
+    if (skipped.length) lines.push("Skipped: " + skipped.join(", "));
+    return lines.join("\n").replace(/\n+$/, "");
+  }
+
+  function selectSummary() {
+    summaryEl.focus();
+    summaryEl.select();
+    try { summaryEl.setSelectionRange(0, summaryEl.value.length); } catch (e) {}
+  }
+  function fallbackCopy() {
+    var ok = false;
+    var wasReadOnly = summaryEl.readOnly;
+    summaryEl.readOnly = false;
+    selectSummary();
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    summaryEl.readOnly = wasReadOnly;
+    return ok;
+  }
+  function setStatus(msg, cls) {
+    statusEl.textContent = msg;
+    statusEl.className = cls || "";
+  }
+  function done(ok) {
+    if (ok) {
+      setStatus("Copied. Now paste it to me on WhatsApp.", "ok");
+      document.getElementById("copy").textContent = "Copied";
+      setTimeout(function () { document.getElementById("copy").textContent = "Copy my answers"; }, 2500);
+    } else {
+      setStatus("Couldn't copy automatically. Long-press the text below, tap Select All, then Copy.", "warn");
+      selectSummary();
+    }
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = buildSummary();
+    summaryEl.value = text;
+    out.className = "show";
+    setStatus("", "");
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy()); });
+    } else {
+      done(fallbackCopy());
+    }
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!window.confirm("Clear all your answers?")) return;
+    var inputs = form.querySelectorAll("input");
+    for (var i = 0; i < inputs.length; i++) inputs[i].checked = false;
+    var notes = document.querySelectorAll("textarea.note, #final-note");
+    for (var j = 0; j < notes.length; j++) notes[j].value = "";
+    out.className = "";
+    try { window.localStorage.removeItem(STORE_KEY); } catch (e) {}
+    refreshStyles(); refreshCount();
+  });
+
+  function onChange() { refreshStyles(); refreshCount(); save(); }
+  form.addEventListener("change", onChange);
+  form.addEventListener("input", onChange);
+  finalNote.addEventListener("input", save);
+
+  load();
+  refreshStyles();
+  refreshCount();
+})();
+</script>
+</body>
+</html>
